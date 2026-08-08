@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>TaskFlow — Focused task management</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<div class="grain"></div>
+
+<!-- ===== AUTH VIEW ===== -->
+<section id="auth-view" class="auth-view">
+  <div class="auth-panel">
+    <div class="brand-mark">
+      <span class="brand-glyph">✓</span>
+      <span class="brand-name">TaskFlow</span>
+    </div>
+    <p class="auth-tagline">A quiet place to keep score of the day.</p>
+
+    <div class="auth-tabs">
+      <button class="auth-tab active" data-tab="login">Log in</button>
+      <button class="auth-tab" data-tab="register">Create account</button>
+    </div>
+
+    <form id="login-form" class="auth-form">
+      <label>Email
+        <input type="email" name="email" required autocomplete="email" placeholder="you@example.com" />
+      </label>
+      <label>Password
+        <input type="password" name="password" required autocomplete="current-password" placeholder="••••••••" />
+      </label>
+      <p class="form-error" data-error-for="login"></p>
+      <button type="submit" class="btn-primary">Log in <span class="arrow">→</span></button>
+    </form>
+
+    <form id="register-form" class="auth-form hidden">
+      <label>Name
+        <input type="text" name="name" required autocomplete="name" placeholder="Asha Rao" />
+      </label>
+      <label>Email
+        <input type="email" name="email" required autocomplete="email" placeholder="you@example.com" />
+      </label>
+      <label>Password
+        <input type="password" name="password" required autocomplete="new-password" placeholder="At least 6 characters" />
+      </label>
+      <p class="form-error" data-error-for="register"></p>
+      <button type="submit" class="btn-primary">Create account <span class="arrow">→</span></button>
+    </form>
+
+    <p class="auth-footnote">Task no. <span id="task-number-stamp">001</span> — CodSoft Backend Internship</p>
+  </div>
+  <div class="auth-side">
+    <div class="side-quote">
+      <p class="side-index">01 / 03</p>
+      <p class="side-line">Write it down.</p>
+      <p class="side-line">Cross it out.</p>
+      <p class="side-line accent">Move on.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===== APP VIEW ===== -->
+<section id="app-view" class="app-view hidden">
+  <header class="app-header">
+    <div class="brand-mark small">
+      <span class="brand-glyph">✓</span>
+      <span class="brand-name">TaskFlow</span>
+    </div>
+    <div class="header-right">
+      <span class="user-greeting">Hi, <strong id="user-name-label">there</strong></span>
+      <button id="logout-btn" class="btn-ghost">Log out</button>
+    </div>
+  </header>
+
+  <main class="app-main">
+    <aside class="stats-rail">
+      <div class="stat-card">
+        <span class="stat-number" id="stat-total">0</span>
+        <span class="stat-label">Total tasks</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-number" id="stat-open">0</span>
+        <span class="stat-label">Still open</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-number" id="stat-done">0</span>
+        <span class="stat-label">Completed</span>
+      </div>
+      <div class="stat-card warn">
+        <span class="stat-number" id="stat-overdue">0</span>
+        <span class="stat-label">Overdue</span>
+      </div>
+
+      <button id="new-task-btn" class="btn-primary full">+ New task</button>
+    </aside>
+
+    <div class="task-column">
+      <div class="toolbar">
+        <input id="search-input" type="search" placeholder="Search tasks…" />
+        <select id="filter-priority">
+          <option value="">Any priority</option>
+          <option value="high">High</option>
+          <option value="medium">Medium</option>
+          <option value="low">Low</option>
+        </select>
+        <select id="filter-status">
+          <option value="">Any status</option>
+          <option value="false">Open</option>
+          <option value="true">Completed</option>
+        </select>
+        <select id="sort-by">
+          <option value="created_at">Newest first</option>
+          <option value="due_date">Due date</option>
+          <option value="priority">Priority</option>
+          <option value="title">Title</option>
+        </select>
+      </div>
+
+      <div id="task-list" class="task-list"></div>
+
+      <div id="empty-state" class="empty-state hidden">
+        <p class="empty-glyph">—</p>
+        <p>Nothing here. Add a task, or clear your filters.</p>
+      </div>
+
+      <div class="pager">
+        <button id="prev-page" class="btn-ghost">← Prev</button>
+        <span id="page-label">Page 1</span>
+        <button id="next-page" class="btn-ghost">Next →</button>
+      </div>
+    </div>
+  </main>
+</section>
+
+<!-- ===== TASK MODAL ===== -->
+<div id="task-modal" class="modal hidden">
+  <div class="modal-card">
+    <h2 id="modal-title">New task</h2>
+    <form id="task-form">
+      <input type="hidden" name="id" />
+      <label>Title
+        <input type="text" name="title" required maxlength="200" placeholder="e.g. Ship the API docs" />
+      </label>
+      <label>Description
+        <textarea name="description" rows="3" placeholder="Optional details…"></textarea>
+      </label>
+      <div class="field-row">
+        <label>Category
+          <input type="text" name="category" maxlength="80" placeholder="General" />
+        </label>
+        <label>Priority
+          <select name="priority">
+            <option value="low">Low</option>
+            <option value="medium" selected>Medium</option>
+            <option value="high">High</option>
+          </select>
+        </label>
+      </div>
+      <label>Due date
+        <input type="date" name="due_date" />
+      </label>
+      <p class="form-error" data-error-for="task"></p>
+      <div class="modal-actions">
+        <button type="button" id="cancel-modal" class="btn-ghost">Cancel</button>
+        <button type="submit" class="btn-primary">Save task</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
